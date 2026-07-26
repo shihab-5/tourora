@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useRouter } from "next/navigation"; // Fixed: Import from next/navigation
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import Router from "next/router";
 
 export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const router = useRouter(); // Fixed: Initialize useRouter
 
   async function handleSubmit(data: React.FormEvent) {
     data.preventDefault();
@@ -28,7 +29,7 @@ export function LoginForm() {
       const result = await res.json();
 
       if (res.ok) {
-        Router.push("/");
+        router.push("/"); // Fixed: Use router.push() instead of Router.push()
       }
     } catch (error) {
       console.error(error);
@@ -85,7 +86,7 @@ export function LoginForm() {
         </div>
 
         <div className="text-center text-sm">
-          Don@apos&;t have an account?{" "}
+          Don&apos;t have an account?{" "}
           <Link href="/signup" className="underline underline-offset-4">
             Sign up
           </Link>

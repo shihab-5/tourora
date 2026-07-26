@@ -23,7 +23,7 @@ export default function LoginPage() {
 
       <div className="bg-muted relative hidden lg:block">
         <img
-          src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1200"
+          src="/banner1.1.jpg"
           alt="Authentication"
           className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.3]"
         />

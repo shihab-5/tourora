@@ -136,7 +136,7 @@ export default function DashboardPage() {
           <div>
             <h1 className="text-3xl font-extrabold tracking-tight flex items-center gap-2">
               <Compass className="h-8 w-8 text-emerald-400" />
-              User Dashboard
+               Dashboard
             </h1>
             <p className="text-zinc-400 text-sm mt-1">
               Welcome back,{" "}

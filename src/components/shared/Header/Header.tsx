@@ -27,7 +27,6 @@ export default function Navbar() {
     { title: "Destination", url: "/products" },
     { title: "Blog", url: "/blog" },
     { title: "About", url: "/about" },
-    { title: "Contact", url: "/contact" },
   ];
 
   // Dynamically include Dashboard if user is logged in

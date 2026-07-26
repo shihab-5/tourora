@@ -189,12 +189,12 @@ export const DestinationsSection = () => {
           </p>
 
           <div className="pt-4 flex justify-center">
-            <Link href="/products/create">
+            {/* <Link href="/products/create">
               <Button className={BUTTON_GRADIENT_CLASS}>
                 <span>Create New Destination</span>
                 <ArrowRight className="h-4 w-4 ml-2" />
               </Button>
-            </Link>
+            </Link> */}
           </div>
         </div>
       </section>
