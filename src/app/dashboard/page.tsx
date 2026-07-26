@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   Compass,
   Plus,
@@ -15,6 +14,9 @@ import {
   Users,
   Loader2,
   RefreshCw,
+  Ticket,
+  Calendar,
+  Clock,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -27,20 +29,33 @@ const BUTTON_GRADIENT_CLASS =
 
 const ALLOWED_ADMIN_EMAIL = "ibrik@ibrik.com";
 
+export interface TBooking {
+  id: string;
+  userId: string;
+  productId: string;
+  image: string;
+  name: string;
+  price: number;
+  timeInMonth: string;
+  rating: number;
+  shortDescription: string;
+  createdAt?: string;
+}
+
 export default function DashboardPage() {
-  const router = useRouter();
   const { user } = useAuth();
 
   const [trips, setTrips] = useState<TTrip[]>([]);
+  const [userBookings, setUserBookings] = useState<TBooking[]>([]);
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  // Check if current user is the authorized admin
+  // Check if current user is authorized admin
   const isAuthorizedAdmin = user?.email?.toLowerCase() === ALLOWED_ADMIN_EMAIL;
+  const currentUserId = user?.id || user?._id || user?.email;
 
-  // Fetch all destinations/trips
-  const fetchTrips = async () => {
-    setLoading(true);
+  // Fetch Destinations (Admin View)
+  const fetchTrips = useCallback(async () => {
     try {
       const res = await fetch("/api/products");
       if (res.ok) {
@@ -48,17 +63,39 @@ export default function DashboardPage() {
         setTrips(Array.isArray(data) ? data : []);
       }
     } catch (err) {
-      console.error("Failed to load dashboard data:", err);
-    } finally {
-      setLoading(false);
+      console.error("Failed to load products:", err);
     }
-  };
-
-  useEffect(() => {
-    fetchTrips();
   }, []);
 
-  // Delete Handler
+  // Fetch Bookings for Current User
+  const fetchUserBookings = useCallback(async () => {
+    if (!currentUserId) return;
+    try {
+      const res = await fetch(`/api/bookings?userId=${encodeURIComponent(currentUserId)}`);
+      if (res.ok) {
+        const data = await res.json();
+        setUserBookings(Array.isArray(data) ? data : []);
+      }
+    } catch (err) {
+      console.error("Failed to load user bookings:", err);
+    }
+  }, [currentUserId]);
+
+  // Load initial data
+  const loadDashboardData = useCallback(async () => {
+    setLoading(true);
+    if (isAuthorizedAdmin) {
+      await fetchTrips();
+    }
+    await fetchUserBookings();
+    setLoading(false);
+  }, [isAuthorizedAdmin, fetchTrips, fetchUserBookings]);
+
+  useEffect(() => {
+    loadDashboardData();
+  }, [loadDashboardData]);
+
+  // Admin: Delete Destination Handler
   const handleDelete = async (id: string) => {
     if (!confirm("Are you sure you want to delete this trip destination?")) return;
 
@@ -88,6 +125,9 @@ export default function DashboardPage() {
       : 0;
   const featuredCount = trips.filter((t) => t.featured).length;
 
+  const totalUserBookings = userBookings.length;
+  const totalSpent = userBookings.reduce((acc, b) => acc + (b.price || 0), 0);
+
   return (
     <div className="w-full bg-zinc-950 min-h-screen text-white pt-36 pb-20 px-4">
       <div className="container max-w-7xl mx-auto space-y-8">
@@ -96,28 +136,28 @@ export default function DashboardPage() {
           <div>
             <h1 className="text-3xl font-extrabold tracking-tight flex items-center gap-2">
               <Compass className="h-8 w-8 text-emerald-400" />
-              Travel Dashboard
+              User Dashboard
             </h1>
             <p className="text-zinc-400 text-sm mt-1">
               Welcome back,{" "}
               <span className="text-emerald-400 font-semibold">
-                {user?.email || user?.name || "User"}
+                {user?.name || user?.email || "Traveler"}
               </span>
-              . Manage your travel packages and destinations.
+              {" "} ({user?.email || "No Email Provided"})
             </p>
           </div>
 
           <div className="flex items-center gap-3">
             <Button
               variant="outline"
-              onClick={fetchTrips}
+              onClick={loadDashboardData}
               className="border-zinc-800 bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-white rounded-full"
             >
               <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
               Refresh
             </Button>
 
-            {/* ONLY SHOW IF USER EMAIL IS ibrik@ibrik.com */}
+            {/* Admin Add Product Button */}
             {isAuthorizedAdmin && (
               <Link href="/products/create">
                 <Button className={BUTTON_GRADIENT_CLASS}>
@@ -129,167 +169,267 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Overview Stat Cards */}
+        {/* User / Overview Stat Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <Card className="bg-zinc-900 border-zinc-800 text-white">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
-                Total Packages
+                My Booked Trips
               </CardTitle>
-              <MapPin className="h-5 w-5 text-sky-400" />
+              <Ticket className="h-5 w-5 text-emerald-400" />
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold">{totalDestinations}</div>
-              <p className="text-xs text-zinc-500 mt-1">Active destinations listed</p>
+              <div className="text-3xl font-bold">{totalUserBookings}</div>
+              <p className="text-xs text-zinc-500 mt-1">Active tour reservations</p>
             </CardContent>
           </Card>
 
           <Card className="bg-zinc-900 border-zinc-800 text-white">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
-                Avg. Tour Price
+                Total Expenditure
               </CardTitle>
-              <DollarSign className="h-5 w-5 text-emerald-400" />
+              <DollarSign className="h-5 w-5 text-sky-400" />
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold">${avgPrice}</div>
-              <p className="text-xs text-zinc-500 mt-1">Across all trip packages</p>
+              <div className="text-3xl font-bold">${totalSpent}</div>
+              <p className="text-xs text-zinc-500 mt-1">Total value of bookings</p>
             </CardContent>
           </Card>
 
-          <Card className="bg-zinc-900 border-zinc-800 text-white">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
-                Featured Trips
-              </CardTitle>
-              <Star className="h-5 w-5 text-amber-400" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold">{featuredCount}</div>
-              <p className="text-xs text-zinc-500 mt-1">Promoted on home screen</p>
-            </CardContent>
-          </Card>
+          {isAuthorizedAdmin ? (
+            <>
+              <Card className="bg-zinc-900 border-zinc-800 text-white">
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <CardTitle className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
+                    Total Packages
+                  </CardTitle>
+                  <MapPin className="h-5 w-5 text-amber-400" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-3xl font-bold">{totalDestinations}</div>
+                  <p className="text-xs text-zinc-500 mt-1">Avg Price: ${avgPrice}</p>
+                </CardContent>
+              </Card>
 
-          <Card className="bg-zinc-900 border-zinc-800 text-white">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
-                System Status
-              </CardTitle>
-              <Users className="h-5 w-5 text-teal-400" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold text-emerald-400">Live</div>
-              <p className="text-xs text-zinc-500 mt-1">Database connected</p>
-            </CardContent>
-          </Card>
+              <Card className="bg-zinc-900 border-zinc-800 text-white">
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <CardTitle className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
+                    Featured Trips
+                  </CardTitle>
+                  <Star className="h-5 w-5 text-teal-400" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-3xl font-bold">{featuredCount}</div>
+                  <p className="text-xs text-zinc-500 mt-1">Promoted on homepage</p>
+                </CardContent>
+              </Card>
+            </>
+          ) : (
+            <Card className="bg-zinc-900 border-zinc-800 text-white col-span-1 sm:col-span-2">
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
+                  Account Details
+                </CardTitle>
+                <Users className="h-5 w-5 text-teal-400" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-base font-medium text-emerald-400 truncate">
+                  {user?.name || "Verified Traveler"}
+                </div>
+                <p className="text-xs text-zinc-400 mt-1 truncate">
+                  Email: {user?.email || "N/A"}
+                </p>
+              </CardContent>
+            </Card>
+          )}
         </div>
 
-        {/* Main Content Table */}
+        {/* SECTION 1: MY BOOKINGS (Available to ALL signed-in users) */}
         <Card className="bg-zinc-900 border-zinc-800 text-white shadow-2xl">
           <CardHeader>
             <CardTitle className="text-xl font-bold flex items-center justify-between">
-              <span>All Destinations ({trips.length})</span>
+              <span className="flex items-center gap-2">
+                <Ticket className="h-5 w-5 text-emerald-400" />
+                My Bookings ({userBookings.length})
+              </span>
             </CardTitle>
           </CardHeader>
 
           <CardContent>
             {loading ? (
-              <div className="py-16 text-center">
+              <div className="py-12 text-center">
                 <Loader2 className="h-8 w-8 animate-spin text-emerald-400 mx-auto" />
-                <p className="mt-3 text-zinc-400 text-sm">Loading destinations...</p>
+                <p className="mt-3 text-zinc-400 text-sm">Loading your bookings...</p>
               </div>
-            ) : trips.length === 0 ? (
-              <div className="py-16 text-center space-y-4">
-                <MapPin className="h-10 w-10 text-zinc-600 mx-auto" />
-                <p className="text-zinc-400">No trip destinations found.</p>
-                {/* ONLY SHOW IF USER EMAIL IS ibrik@ibrik.com */}
-                {isAuthorizedAdmin && (
+            ) : userBookings.length === 0 ? (
+              <div className="py-12 text-center space-y-3">
+                <Ticket className="h-10 w-10 text-zinc-600 mx-auto" />
+                <p className="text-zinc-400">You haven&apos;t booked any destinations yet.</p>
+                <Link href="/products">
+                  <Button className={`${BUTTON_GRADIENT_CLASS} mt-2`}>
+                    Explore Destinations
+                  </Button>
+                </Link>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {userBookings.map((booking) => (
+                  <div
+                    key={booking.id}
+                    className="flex flex-col sm:flex-row items-start gap-4 p-4 rounded-xl bg-zinc-950 border border-zinc-800/80 hover:border-zinc-700 transition-all"
+                  >
+                    <div className="relative h-28 w-full sm:w-28 shrink-0 rounded-lg overflow-hidden border border-zinc-800">
+                      <Image
+                        src={booking.image || "/desbanner2.jpg"}
+                        alt={booking.name || "Trip"}
+                        fill
+                        className="object-cover"
+                      />
+                    </div>
+
+                    <div className="flex-1 space-y-1.5 w-full">
+                      <div className="flex items-center justify-between">
+                        <h3 className="font-bold text-white text-base line-clamp-1">
+                          {booking.name}
+                        </h3>
+                        <span className="text-emerald-400 font-extrabold text-lg">
+                          ${booking.price}
+                        </span>
+                      </div>
+
+                      <p className="text-xs text-zinc-400 line-clamp-2">
+                        {booking.shortDescription}
+                      </p>
+
+                      <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-400 pt-1">
+                        <span className="flex items-center gap-1 bg-zinc-900 px-2 py-1 rounded-md border border-zinc-800">
+                          <Clock className="h-3.5 w-3.5 text-sky-400" />
+                          {booking.timeInMonth || "1 Tour"}
+                        </span>
+
+                        <span className="flex items-center gap-1 bg-zinc-900 px-2 py-1 rounded-md border border-zinc-800 text-amber-400">
+                          <Star className="h-3.5 w-3.5 fill-amber-400" />
+                          {booking.rating || 5.0}
+                        </span>
+
+                        {booking.createdAt && (
+                          <span className="flex items-center gap-1 bg-zinc-900 px-2 py-1 rounded-md border border-zinc-800 text-zinc-400">
+                            <Calendar className="h-3.5 w-3.5 text-emerald-400" />
+                            {new Date(booking.createdAt).toLocaleDateString()}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* SECTION 2: ALL DESTINATIONS MANAGEMENT (Admin Only) */}
+        {isAuthorizedAdmin && (
+          <Card className="bg-zinc-900 border-zinc-800 text-white shadow-2xl">
+            <CardHeader>
+              <CardTitle className="text-xl font-bold flex items-center justify-between">
+                <span>Manage All Destinations ({trips.length})</span>
+              </CardTitle>
+            </CardHeader>
+
+            <CardContent>
+              {loading ? (
+                <div className="py-16 text-center">
+                  <Loader2 className="h-8 w-8 animate-spin text-emerald-400 mx-auto" />
+                  <p className="mt-3 text-zinc-400 text-sm">Loading destinations...</p>
+                </div>
+              ) : trips.length === 0 ? (
+                <div className="py-16 text-center space-y-4">
+                  <MapPin className="h-10 w-10 text-zinc-600 mx-auto" />
+                  <p className="text-zinc-400">No trip destinations found.</p>
                   <Link href="/products/create">
                     <Button className={BUTTON_GRADIENT_CLASS}>Create First Trip</Button>
                   </Link>
-                )}
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="border-b border-zinc-800 text-xs font-semibold uppercase text-zinc-400 bg-zinc-950/50">
-                    <tr>
-                      <th className="py-3 px-4">Destination</th>
-                      <th className="py-3 px-4">Region / Country</th>
-                      <th className="py-3 px-4">Price</th>
-                      <th className="py-3 px-4">Rating</th>
-                      <th className="py-3 px-4 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-zinc-800">
-                    {trips.map((trip) => {
-                      const tripId = trip.id || trip._id || "";
-                      const imageSrc =
-                        trip.images?.[0] ||
-                        trip.image ||
-                        "/desbanner2.jpg";
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead className="border-b border-zinc-800 text-xs font-semibold uppercase text-zinc-400 bg-zinc-950/50">
+                      <tr>
+                        <th className="py-3 px-4">Destination</th>
+                        <th className="py-3 px-4">Region / Country</th>
+                        <th className="py-3 px-4">Price</th>
+                        <th className="py-3 px-4">Rating</th>
+                        <th className="py-3 px-4 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-zinc-800">
+                      {trips.map((trip) => {
+                        const tripId = trip.id || trip._id || "";
+                        const imageSrc =
+                          trip.images?.[0] ||
+                          trip.image ||
+                          "/desbanner2.jpg";
 
-                      return (
-                        <tr key={tripId} className="hover:bg-zinc-800/40 transition-colors">
-                          {/* Image & Title */}
-                          <td className="py-3 px-4">
-                            <div className="flex items-center gap-3">
-                              <div className="relative h-12 w-12 rounded-lg overflow-hidden shrink-0 border border-zinc-800 bg-zinc-950">
-                                <Image
-                                  src={imageSrc}
-                                  alt={trip.title || "Trip"}
-                                  fill
-                                  className="object-cover"
-                                />
+                        return (
+                          <tr key={tripId} className="hover:bg-zinc-800/40 transition-colors">
+                            {/* Image & Title */}
+                            <td className="py-3 px-4">
+                              <div className="flex items-center gap-3">
+                                <div className="relative h-12 w-12 rounded-lg overflow-hidden shrink-0 border border-zinc-800 bg-zinc-950">
+                                  <Image
+                                    src={imageSrc}
+                                    alt={trip.title || "Trip"}
+                                    fill
+                                    className="object-cover"
+                                  />
+                                </div>
+                                <div>
+                                  <p className="font-semibold text-white line-clamp-1">
+                                    {trip.title}
+                                  </p>
+                                  <p className="text-xs text-zinc-400">
+                                    {trip.durationDays || 7} Days Tour
+                                  </p>
+                                </div>
                               </div>
-                              <div>
-                                <p className="font-semibold text-white line-clamp-1">
-                                  {trip.title}
-                                </p>
-                                <p className="text-xs text-zinc-400">
-                                  {trip.durationDays || 7} Days Tour
-                                </p>
+                            </td>
+
+                            {/* Location */}
+                            <td className="py-3 px-4 text-zinc-300">
+                              {trip.country || trip.category || "Global"}
+                              {trip.region ? ` (${trip.region})` : ""}
+                            </td>
+
+                            {/* Price */}
+                            <td className="py-3 px-4 font-bold text-emerald-400">
+                              ${trip.price}
+                            </td>
+
+                            {/* Rating */}
+                            <td className="py-3 px-4">
+                              <div className="flex items-center gap-1 text-amber-400">
+                                <Star className="h-3.5 w-3.5 fill-amber-400" />
+                                <span className="text-xs font-semibold">
+                                  {trip.rating || 5.0}
+                                </span>
                               </div>
-                            </div>
-                          </td>
+                            </td>
 
-                          {/* Location */}
-                          <td className="py-3 px-4 text-zinc-300">
-                            {trip.country || trip.category || "Global"}
-                            {trip.region ? ` (${trip.region})` : ""}
-                          </td>
+                            {/* Actions */}
+                            <td className="py-3 px-4 text-right">
+                              <div className="flex items-center justify-end gap-2">
+                                <Link href={`/products/${tripId}`}>
+                                  <Button
+                                    size="icon"
+                                    variant="ghost"
+                                    title="View Details"
+                                    className="h-8 w-8 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-full"
+                                  >
+                                    <Eye className="h-4 w-4" />
+                                  </Button>
+                                </Link>
 
-                          {/* Price */}
-                          <td className="py-3 px-4 font-bold text-emerald-400">
-                            ${trip.price}
-                          </td>
-
-                          {/* Rating */}
-                          <td className="py-3 px-4">
-                            <div className="flex items-center gap-1 text-amber-400">
-                              <Star className="h-3.5 w-3.5 fill-amber-400" />
-                              <span className="text-xs font-semibold">
-                                {trip.rating || 5.0}
-                              </span>
-                            </div>
-                          </td>
-
-                          {/* Actions */}
-                          <td className="py-3 px-4 text-right">
-                            <div className="flex items-center justify-end gap-2">
-                              <Link href={`/destinations/${tripId}`}>
-                                <Button
-                                  size="icon"
-                                  variant="ghost"
-                                  title="View Details"
-                                  className="h-8 w-8 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-full"
-                                >
-                                  <Eye className="h-4 w-4" />
-                                </Button>
-                              </Link>
-
-                              {/* Restrict delete functionality to admin only */}
-                              {isAuthorizedAdmin && (
                                 <Button
                                   size="icon"
                                   variant="ghost"
@@ -304,18 +444,18 @@ export default function DashboardPage() {
                                     <Trash2 className="h-4 w-4" />
                                   )}
                                 </Button>
-                              )}
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );

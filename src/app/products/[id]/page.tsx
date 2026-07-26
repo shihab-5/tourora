@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import {
   Star,
   Clock,
@@ -12,9 +12,11 @@ import {
   XCircle,
   ArrowRight,
   ShieldCheck,
+  Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TTrip } from "@/types/product";
+import { useAuth } from "@/hooks/useAuth";
 
 const BUTTON_GRADIENT_CLASS =
   "bg-gradient-to-r from-sky-500 via-teal-500 to-emerald-500 bg-[length:200%_auto] hover:bg-right text-white font-semibold px-6 py-3 rounded-full transition-all duration-500 shadow-md hover:shadow-lg";
@@ -23,11 +25,14 @@ const FALLBACK_IMAGE = "/desbanner2.jpg";
 
 export default function TripDetailsPage() {
   const params = useParams();
+  const router = useRouter();
+  const { user } = useAuth();
   const id = params?.id as string;
 
   const [trip, setTrip] = useState<TTrip | null>(null);
   const [selectedImage, setSelectedImage] = useState<string>("");
   const [loading, setLoading] = useState(true);
+  const [bookingLoading, setBookingLoading] = useState(false);
 
   useEffect(() => {
     async function fetchTrip() {
@@ -58,6 +63,63 @@ export default function TripDetailsPage() {
     fetchTrip();
   }, [id]);
 
+  // Extract media gallery safely
+  const galleryImages: string[] =
+    Array.isArray(trip?.images) && trip.images.length > 0
+      ? trip.images
+      : typeof (trip as any)?.image === "string" && (trip as any).image.trim() !== ""
+      ? [(trip as any).image]
+      : [FALLBACK_IMAGE];
+
+  const mainImageSrc = selectedImage || galleryImages[0] || FALLBACK_IMAGE;
+  const rating = Number(trip?.rating) || 5.0;
+  const reviewCount = trip?.reviewCount ?? 24;
+  const price = trip?.price ?? 0;
+  const durationDays = trip?.durationDays ?? 7;
+  const description =
+    trip?.fullDescription || trip?.shortDescription || (trip as any)?.description || "No description provided.";
+
+  // Handle Booking Action
+  const handleBooking = async () => {
+    if (!user) {
+      alert("Please sign in to book a tour.");
+      router.push("/login");
+      return;
+    }
+
+    if (!trip) return;
+
+    setBookingLoading(true);
+    try {
+      const res = await fetch("/api/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId: user.id || user._id || user.email,
+          productId: trip.id || trip._id || id,
+          image: mainImageSrc,
+          name: trip.title,
+          price: price,
+          timeInMonth: trip.durationDays ? `${trip.durationDays} Days` : "1 Month",
+          rating: rating,
+          shortDescription: trip.shortDescription || description.slice(0, 150),
+        }),
+      });
+
+      if (res.ok) {
+        alert("Trip booked successfully!");
+      } else {
+        const errData = await res.json();
+        alert(errData.error || "Failed to complete booking.");
+      }
+    } catch (error) {
+      console.error("Booking error:", error);
+      alert("An error occurred while booking. Please try again.");
+    } finally {
+      setBookingLoading(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-zinc-950 flex flex-col items-center justify-center text-white">
@@ -76,22 +138,6 @@ export default function TripDetailsPage() {
       </div>
     );
   }
-
-  // Extract media gallery safely
-  const galleryImages: string[] =
-    Array.isArray(trip.images) && trip.images.length > 0
-      ? trip.images
-      : typeof (trip as any).image === "string" && (trip as any).image.trim() !== ""
-      ? [(trip as any).image]
-      : [FALLBACK_IMAGE];
-
-  const mainImageSrc = selectedImage || galleryImages[0] || FALLBACK_IMAGE;
-  const rating = Number(trip.rating) || 5.0;
-  const reviewCount = trip.reviewCount ?? 24;
-  const price = trip.price ?? 0;
-  const durationDays = trip.durationDays ?? 7;
-  const description =
-    trip.fullDescription || trip.shortDescription || (trip as any).description || "No description provided.";
 
   return (
     <div className="w-full bg-zinc-950 min-h-screen text-white pb-20 pt-36">
@@ -198,9 +244,22 @@ export default function TripDetailsPage() {
                 )}
               </div>
 
-              <Button className={`w-full ${BUTTON_GRADIENT_CLASS}`}>
-                <span>Book This Tour</span>
-                <ArrowRight className="h-4 w-4 ml-2" />
+              <Button
+                onClick={handleBooking}
+                disabled={bookingLoading}
+                className={`w-full ${BUTTON_GRADIENT_CLASS}`}
+              >
+                {bookingLoading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    <span>Booking...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Book This Tour</span>
+                    <ArrowRight className="h-4 w-4 ml-2" />
+                  </>
+                )}
               </Button>
             </div>
           </div>
