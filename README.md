@@ -6,112 +6,235 @@ A modern, responsive, and feature-rich travel booking and destination discovery 
 
 ## ✨ Features
 
-- 🛫 **Destination & Package Discovery**: Explore curated travel packages with location, duration, pricing, and category filters.
-- 📖 **Travel Stories & Insights Blog**: Integrated blog hub with category filtering and search functionality.
-- 🎨 **Modern UI/UX**: Built with Shadcn UI components, responsive grids, Lucide icons, and full dark mode compatibility.
-- ⚡ **Optimized Performance**: Next.js App Router with Turbopack for ultra-fast local development and optimal image loading (`next/image`).
-- 📧 **Interactive Promos & Newsletter**: Special deals banner with newsletter signup module.
-- 🚫 **Custom 404 Page**: User-friendly fallback error handling.
+- 🛫 **Destination & Package Discovery**
+  - Explore curated travel packages.
+  - Filter by destination, category, duration, and price.
+
+- 📖 **Travel Stories & Blog**
+  - Browse travel articles and destination guides.
+  - Search and filter blogs by category.
+
+- 🎨 **Modern UI/UX**
+  - Responsive design.
+  - Built with Shadcn UI components.
+  - Lucide React icons.
+  - Dark mode support.
+
+- ⚡ **Optimized Performance**
+  - Next.js 16 App Router.
+  - Turbopack for fast development.
+  - Optimized images using `next/image`.
+
+- 📧 **Newsletter & Promotions**
+  - Promotional offers section.
+  - Newsletter subscription module.
+
+- 🚫 **Custom 404 Page**
+  - Friendly error page for invalid routes.
 
 ---
 
-## 🛠️ Tech Stack
+# 🛠️ Tech Stack
 
-- **Framework:** [Next.js](https://nextjs.org/) (App Router & Turbopack)
-- **Language:** [TypeScript](https://www.typescriptlang.org/)
-- **Styling:** [Tailwind CSS](https://tailwindcss.com/)
-- **UI Components:** [Shadcn UI](https://ui.shadcn.com/)
-- **Icons:** [Lucide React](https://lucide.dev/)
-- **Images:** [Unsplash API](https://unsplash.com/)
+| Technology | Description |
+|------------|-------------|
+| **Framework** | Next.js 16 (App Router & Turbopack) |
+| **Language** | TypeScript |
+| **Styling** | Tailwind CSS |
+| **UI Library** | Shadcn UI |
+| **Icons** | Lucide React |
+| **Images** | Unsplash |
 
 ---
 
-## learning:
+# 📚 What I Learned
 
-* **Next.js Configuration:** How to whitelist external domain hosts in `next.config.js` to securely serve images with `next/image`.
-* **Defensive Data Handling:** Techniques to prevent runtime crashes by using default fallbacks and strict TypeScript interfaces for API data.
-* **Advanced CSS Layering:** How stacking contexts (`isolate`) and `z-index` work together to reliably position background images behind text and overlays.
-* **Component Design:** Building responsive, modern travel interfaces using Tailwind CSS, Shadcn UI, and Lucide React icons.
-* **Full-Stack Architecture:** How to fetch dynamic JSON data, structure App Router pages, and write clean project documentation.
+Throughout this project, I gained experience with:
 
-## 🚀 Getting Started
+- Configuring **Next.js** to securely load external images using `remotePatterns`.
+- Building reusable and responsive components with **Shadcn UI** and **Tailwind CSS**.
+- Using **TypeScript interfaces** for safer API data handling.
+- Preventing runtime errors with defensive coding techniques.
+- Understanding CSS stacking contexts (`isolate`) and `z-index`.
+- Structuring applications using the **Next.js App Router**.
+- Creating modern documentation and scalable project architecture.
 
-### 1. Prerequisites
+---
 
-Make sure you have Node.js installed on your machine:
-- **Node.js**: `v18.x` or higher
-- **npm**, **yarn**, **pnpm**, or **bun**
+# 🚀 Getting Started
 
-### 2. Clone the Repository
+## Prerequisites
+
+Make sure you have installed:
+
+- Node.js **v18** or later
+- npm / yarn / pnpm / bun
+
+---
+
+## Installation
+
+### Clone the repository
 
 ```bash
-git clone [https://github.com/your-username/caretrust-bank.git](https://github.com/your-username/caretrust-bank.git)
-cd caretrust-bank
-3. Install Dependencies
-Bash
-npm install
-# or
-yarn install
-# or
-pnpm install
-4. Configure next.config.js
-Ensure external image domains (like Unsplash) are authorized in your next.config.js:
+git clone https://github.com/your-username/tourora.git
+cd tourora
+```
 
-JavaScript
+### Install dependencies
+
+```bash
+npm install
+```
+
+or
+
+```bash
+yarn install
+```
+
+or
+
+```bash
+pnpm install
+```
+
+---
+
+## Configure `next.config.js`
+
+Allow external image domains.
+
+```js
 /** @type {import('next').NextConfig} */
+
 const nextConfig = {
   images: {
     remotePatterns: [
       {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
+        protocol: "https",
+        hostname: "images.unsplash.com",
       },
       {
-        protocol: 'https',
-        hostname: 'plus.unsplash.com',
+        protocol: "https",
+        hostname: "plus.unsplash.com",
       },
     ],
   },
 };
 
 module.exports = nextConfig;
-5. Run the Development Server
-Start the local development server:
+```
 
-Bash
+---
+
+## Run Development Server
+
+```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-Open http://localhost:3000 in your browser to view the application.
+```
 
-📁 Project Structure
-Plaintext
-├── public/
-│   └── blogs.json            # Mock JSON data for travel blogs
-├── src/
-│   ├── app/
-│   │   ├── blogs/            # Blog listing & single post pages
-│   │   ├── not-found.tsx     # Custom 404 Error Page
-│   │   ├── layout.tsx        # Global Layout
-│   │   └── page.tsx          # Homepage
-│   ├── components/
-│   │   ├── ui/               # Shadcn UI primitives (Button, Card, Input)
-│   │   ├── DealsSection.tsx  # Promo deals card component
-│   │   ├── SubscribeSection.tsx # Promo & Newsletter component
-│   │   └── PopularBlogsSection.tsx # Grid gallery component for blogs
-│   └── types/
-│       └── product.ts        # TypeScript interfaces
-├── next.config.js            # Next.js configuration
-├── tailwind.config.js        # Tailwind CSS config
-└── package.json
+Then visit:
 
-📜 Available Scripts
-npm run dev - Starts the development server with Turbopack.
+```
+http://localhost:3000
+```
 
-npm run build - Builds the application for production.
+---
 
-npm run start - Runs the built production application.
+# 📁 Project Structure
 
-npm run lint - Runs ESLint to check for code issues.
+```text
+public/
+│
+├── blogs.json                 # Mock blog data
+
+src/
+│
+├── app/
+│   ├── blogs/
+│   ├── not-found.tsx
+│   ├── layout.tsx
+│   └── page.tsx
+│
+├── components/
+│   ├── ui/
+│   ├── DealsSection.tsx
+│   ├── SubscribeSection.tsx
+│   └── PopularBlogsSection.tsx
+│
+├── types/
+│   └── product.ts
+
+next.config.js
+tailwind.config.js
+package.json
+```
+
+---
+
+# 📜 Available Scripts
+
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start development server |
+| `npm run build` | Build for production |
+| `npm run start` | Start production server |
+| `npm run lint` | Run ESLint |
+
+---
+
+# 🎯 Future Improvements
+
+- 🔐 User Authentication
+- ❤️ Wishlist & Favorites
+- 💳 Online Payment Integration
+- 📍 Interactive Maps
+- ⭐ Reviews & Ratings
+- 🌐 Multi-language Support
+- 📱 Progressive Web App (PWA)
+
+---
+
+# 🤝 Contributing
+
+Contributions are welcome!
+
+1. Fork the repository.
+2. Create a feature branch.
+
+```bash
+git checkout -b feature-name
+```
+
+3. Commit your changes.
+
+```bash
+git commit -m "Add new feature"
+```
+
+4. Push your branch.
+
+```bash
+git push origin feature-name
+```
+
+5. Open a Pull Request.
+
+---
+
+# 📄 License
+
+This project is licensed under the **MIT License**.
+
+---
+
+## 👨‍💻 Author
+
+**Shihab Ul Islam**
+
+- GitHub: https://github.com/shihab-5
+
+---
+
+⭐ If you found this project helpful, don't forget to **star** the repository!

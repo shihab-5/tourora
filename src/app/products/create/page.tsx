@@ -168,8 +168,12 @@ export default function AddProductPage() {
 
               <div>
                 <label className="text-xs font-semibold text-zinc-300">Region *</label>
-                <Select onValueChange={(val: TRegion) => setRegion(val)} value={region}>
-                  <SelectTrigger className="bg-zinc-800 border-zinc-700 text-white mt-1">
+<Select
+  onValueChange={(val: TRegion | "" | null) => {
+    if (val) setRegion(val as TRegion);
+  }}
+  value={region}
+>                  <SelectTrigger className="bg-zinc-800 border-zinc-700 text-white mt-1">
                     <SelectValue placeholder="Select Region" />
                   </SelectTrigger>
                   <SelectContent className="bg-zinc-900 border-zinc-800 text-white">

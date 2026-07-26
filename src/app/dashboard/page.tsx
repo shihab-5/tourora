@@ -52,8 +52,7 @@ export default function DashboardPage() {
 
   // Check if current user is authorized admin
   const isAuthorizedAdmin = user?.email?.toLowerCase() === ALLOWED_ADMIN_EMAIL;
-  const currentUserId = user?.id || user?._id || user?.email;
-
+const currentUserId = user?.userId || user?.email;
   // Fetch Destinations (Admin View)
   const fetchTrips = useCallback(async () => {
     try {
@@ -106,7 +105,7 @@ export default function DashboardPage() {
       });
 
       if (res.ok) {
-        setTrips((prev) => prev.filter((item) => (item.id || item._id) !== id));
+        setTrips((prev) => prev.filter((item) => ( item._id) !== id));
       } else {
         alert("Failed to delete the trip.");
       }
@@ -141,7 +140,7 @@ export default function DashboardPage() {
             <p className="text-zinc-400 text-sm mt-1">
               Welcome back,{" "}
               <span className="text-emerald-400 font-semibold">
-                {user?.name || user?.email || "Traveler"}
+                { user?.email || "Traveler"}
               </span>
               {" "} ({user?.email || "No Email Provided"})
             </p>
@@ -235,7 +234,7 @@ export default function DashboardPage() {
               </CardHeader>
               <CardContent>
                 <div className="text-base font-medium text-emerald-400 truncate">
-                  {user?.name || "Verified Traveler"}
+                  Verified Traveler
                 </div>
                 <p className="text-xs text-zinc-400 mt-1 truncate">
                   Email: {user?.email || "N/A"}
@@ -365,10 +364,9 @@ export default function DashboardPage() {
                     </thead>
                     <tbody className="divide-y divide-zinc-800">
                       {trips.map((trip) => {
-                        const tripId = trip.id || trip._id || "";
+                        const tripId = trip._id || "";
                         const imageSrc =
                           trip.images?.[0] ||
-                          trip.image ||
                           "/desbanner2.jpg";
 
                         return (
@@ -397,7 +395,7 @@ export default function DashboardPage() {
 
                             {/* Location */}
                             <td className="py-3 px-4 text-zinc-300">
-                              {trip.country || trip.category || "Global"}
+                              {trip.country  || "Global"}
                               {trip.region ? ` (${trip.region})` : ""}
                             </td>
 

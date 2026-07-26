@@ -95,8 +95,8 @@ export default function TripDetailsPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          userId: user.id || user._id || user.email,
-          productId: trip.id || trip._id || id,
+          userId: user.userId ||  user.email,
+          productId: trip._id || id,
           image: mainImageSrc,
           name: trip.title,
           price: price,

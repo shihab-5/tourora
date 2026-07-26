@@ -47,7 +47,7 @@ export default function SubscribeSection() {
         {/* Action Button Bottom - set to z-20 above overlay */}
         <div className="pt-6 relative z-20">
           <Button
-            asChild
+          
             className="bg-white/20 hover:bg-white/30 text-white font-semibold border border-white/30 backdrop-blur-md px-7 py-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 text-sm active:scale-95"
           >
             <Link href="/trips">See Tours</Link>

@@ -55,7 +55,7 @@ export default function NotFound() {
           </Button>
 
           {/* Home Button */}
-          <Button asChild className="w-full gap-2">
+          <Button  className="w-full gap-2">
             <Link href="/">
               <Home className="w-4 h-4" />
               Back to Home

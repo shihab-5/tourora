@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, BookOpen, Loader2 } from "lucide-react";
-import { TBlogPost } from "./BlogPage"; // Adjust import path if needed
+import { TBlogPost } from "@/app/blog/page";
 
 interface TBlogItem {
   id: string;

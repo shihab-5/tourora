@@ -39,7 +39,6 @@ priority/>
         {/* Banner Button */}
         <div className="relative z-10 pt-4">
           <Button
-            asChild
             className={BUTTON_GRADIENT_CLASS}
           >
             <Link href="/trips/bali">View This Trip</Link>
@@ -120,7 +119,7 @@ priority/>
 
             {/* CTA Button */}
             <Button
-              asChild
+            
               className={BUTTON_GRADIENT_CLASS}
             >
               <Link href="/products">

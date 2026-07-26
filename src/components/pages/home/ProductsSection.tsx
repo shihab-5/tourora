@@ -71,13 +71,13 @@ export const FeatureDestination = () => {
       <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
         {destinations.slice(0, 6).map((product) => {
           // Unique ID resolution
-          const productId = product.id || product._id;
+          const productId = product._id;
 
           // Safe image fallback check
           const imageSrc =
             Array.isArray(product.images) && product.images[0]
               ? product.images[0]
-              : product.image || FALLBACK_IMAGE;
+              : FALLBACK_IMAGE;
 
           // Location badge text
           const locationText =

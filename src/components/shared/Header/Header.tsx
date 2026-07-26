@@ -84,7 +84,7 @@ export default function Navbar() {
               <div className="flex items-center gap-2 bg-white/15 px-3 py-1.5 rounded-full border border-white/20 text-xs">
                 <User className="h-4 w-4 text-emerald-400" />
                 <span className="font-medium text-white">
-                  {user.email || user.name}
+                  {user.email}
                 </span>
               </div>
               <Button
@@ -121,7 +121,7 @@ export default function Navbar() {
 
         {/* Mobile Sheet Trigger */}
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-          <SheetTrigger className="md:hidden" asChild>
+          <SheetTrigger className="md:hidden">
             <Button
               variant="ghost"
               size="icon"
@@ -171,7 +171,7 @@ export default function Navbar() {
                     <div className="px-3 py-1 text-sm text-zinc-400 flex items-center gap-2">
                       <User className="h-4 w-4 text-emerald-400" />
                       <span className="truncate">
-                        {user.email || user.name}
+                        {user.email}
                       </span>
                     </div>
                     <Button
