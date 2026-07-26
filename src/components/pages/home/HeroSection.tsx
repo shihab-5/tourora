@@ -47,6 +47,7 @@ const slides = [
 ];
 
 export default function HeroSection() {
+  const BUTTON_GRADIENT_CLASS ="bg-gradient-to-r from-sky-500 via-teal-500 to-emerald-500 bg-[length:200%_auto] hover:bg-right text-white font-semibold px-6 py-3 rounded-full transition-all duration-500 shadow-md hover:shadow-lg";
   const router = useRouter();
   const [currentSlide, setCurrentSlide] = useState(0);
 
@@ -148,7 +149,7 @@ export default function HeroSection() {
             >
               <Button
                 onClick={() => handleNavigation(slides[currentSlide].ctaUrl)}
-                className="rounded-full bg-gradient-to-r from-[#7EC8E3] to-[#4CAF7D] hover:from-[#65BBD9] hover:to-[#3E9968] text-white px-7 py-6 text-sm font-semibold shadow-xl hover:shadow-[#4CAF7D]/30 hover:scale-105 transition-all group flex items-center gap-2"
+                className={BUTTON_GRADIENT_CLASS}
               >
                 <span>{slides[currentSlide].ctaText}</span>
                 <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
@@ -219,7 +220,7 @@ export default function HeroSection() {
           </div>
 
           {/* Search Button */}
-          <Button className="rounded-full bg-gradient-to-r from-[#7EC8E3] to-[#4CAF7D] hover:from-[#65BBD9] hover:to-[#3E9968] text-white px-7 py-6 text-sm font-semibold shadow-xl hover:shadow-[#4CAF7D]/30 hover:scale-105 transition-all group flex items-center gap-2">
+          <Button className={BUTTON_GRADIENT_CLASS}>
             <Search className="h-4 w-4" />
             <span>Search</span>
           </Button>

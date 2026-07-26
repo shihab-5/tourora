@@ -4,17 +4,18 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, BookOpen, Loader2 } from "lucide-react";
-import { TTrip } from "@/types/product";
+import { TBlogPost } from "./BlogPage"; // Adjust import path if needed
 
 interface TBlogItem {
   id: string;
   title: string;
   slug: string;
   image: string;
+  category: string;
   gridClass: string;
 }
 
-// Layout preset spans for the 10 grid slots to create the seamless visual variety
+// Layout preset spans for the 10 grid slots
 const GRID_SPANS = [
   "col-span-12 sm:col-span-6 lg:col-span-4 row-span-2 h-[420px]",
   "col-span-12 sm:col-span-6 lg:col-span-4 h-[210px]",
@@ -35,42 +36,34 @@ export default function PopularBlogsSection() {
   const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    async function fetchPreviousData() {
+    async function fetchBlogData() {
       try {
-        // Fetch existing destination/trip data from your database API
-        const res = await fetch("/api/products");
-        if (!res.ok) throw new Error("Failed to fetch destination data");
-        
-        const data: TTrip[] = await res.json();
-        
-        if (Array.isArray(data) && data.length > 0) {
-          // Map up to 10 items using real product images & titles
-          const mappedBlogs: TBlogItem[] = data.slice(0, 10).map((item, index) => {
-            const itemId = item.id || item._id || `blog-${index}`;
-            const imageSrc =
-              Array.isArray(item.images) && item.images[0]
-                ? item.images[0]
-                : item.image || FALLBACK_IMAGE;
+        const res = await fetch("/blogs.json");
+        if (!res.ok) throw new Error("Failed to fetch blog posts");
 
-            return {
-              id: itemId,
-              title: item.title ? `Valuable Talks: ${item.title}` : "Visual Journal & Expedition Insights",
-              slug: itemId,
-              image: imageSrc,
-              gridClass: GRID_SPANS[index] || "col-span-12 sm:col-span-6 lg:col-span-4 h-[250px]",
-            };
-          });
+        const data: TBlogPost[] = await res.json();
+
+        if (Array.isArray(data) && data.length > 0) {
+          // Map up to 10 items using real blog data
+          const mappedBlogs: TBlogItem[] = data.slice(0, 10).map((item, index) => ({
+            id: item.id || `blog-${index}`,
+            title: item.title,
+            slug: item.slug || item.id,
+            image: item.image || FALLBACK_IMAGE,
+            category: item.category || "Travel Insights",
+            gridClass: GRID_SPANS[index] || "col-span-12 sm:col-span-6 lg:col-span-4 h-[250px]",
+          }));
 
           setBlogs(mappedBlogs);
         }
       } catch (error) {
-        console.error("Error loading blog images from API:", error);
+        console.error("Error loading blog data from /blogs.json:", error);
       } finally {
         setLoading(false);
       }
     }
 
-    fetchPreviousData();
+    fetchBlogData();
   }, []);
 
   if (loading) {
@@ -91,7 +84,8 @@ export default function PopularBlogsSection() {
           <span>Travel Dialogues & Insights</span>
         </div>
         <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
-Dispatches & Conversations        </h2>
+          Dispatches & Conversations
+        </h2>
         <p className="text-zinc-400 text-sm sm:text-base max-w-2xl mx-auto">
           Immerse yourself in visual stories, field notes, and perspective-shifting journeys around the globe.
         </p>
@@ -102,10 +96,10 @@ Dispatches & Conversations        </h2>
         {blogs.map((blog) => (
           <Link
             key={blog.id}
-            href={`/products/${blog.slug}`}
+            href={`/blogs/${blog.slug}`}
             className={`group relative overflow-hidden bg-zinc-900 border-[0.5px] border-zinc-800/50 block cursor-pointer ${blog.gridClass}`}
           >
-            {/* Real fetched image from DB */}
+            {/* Real fetched image from blogs.json */}
             <Image
               src={blog.image}
               alt={blog.title}
@@ -114,10 +108,13 @@ Dispatches & Conversations        </h2>
             />
 
             {/* Dark Overlay (Appears on Hover) */}
-            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-in-out z-10" />
+            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-in-out z-10" />
 
             {/* Hidden Title & Icon (Fades in & shifts up on Hover) */}
             <div className="absolute inset-0 z-20 p-6 flex flex-col justify-end text-white opacity-0 group-hover:opacity-100 transition-all duration-300 ease-in-out translate-y-4 group-hover:translate-y-0">
+              <span className="text-[10px] uppercase font-bold tracking-wider text-emerald-400 mb-1">
+                {blog.category}
+              </span>
               <div className="flex items-center justify-between gap-3">
                 <h3 className="font-bold text-base sm:text-lg lg:text-xl line-clamp-2 leading-snug drop-shadow-lg text-zinc-100 group-hover:text-emerald-400 transition-colors">
                   {blog.title}

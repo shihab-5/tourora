@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Calendar, MapPin, Flag, Plane, Star } from "lucide-react";
 
 export default function ServiceSection() {
+  const BUTTON_GRADIENT_CLASS ="bg-gradient-to-r from-sky-500 via-teal-500 to-emerald-500 bg-[length:200%_auto] hover:bg-right text-white font-semibold px-6 py-3 rounded-full transition-all duration-500 shadow-md hover:shadow-lg";
   return (
     <div className="w-full max-w-6xl mx-auto p-4 grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
       {/* Left Promo Banner */}
@@ -39,7 +40,7 @@ priority/>
         <div className="relative z-10 pt-4">
           <Button
             asChild
-            className="bg-emerald-500 hover:bg-emerald-600 text-white font-medium px-6 py-2 rounded-md shadow-sm transition-all"
+            className={BUTTON_GRADIENT_CLASS}
           >
             <Link href="/trips/bali">View This Trip</Link>
           </Button>
@@ -120,11 +121,10 @@ priority/>
             {/* CTA Button */}
             <Button
               asChild
-              className="bg-emerald-500 hover:bg-emerald-600 text-white gap-2 px-2 py-6 font-medium text-center text-xs sm:text-sm rounded-md shadow-sm"
+              className={BUTTON_GRADIENT_CLASS}
             >
               <Link href="/products">
                 <span>View All Package</span>
-                <Plane className="w-4 h-4 rotate-45" />
               </Link>
             </Button>
           </div>

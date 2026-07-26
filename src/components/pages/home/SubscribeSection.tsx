@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Send } from "lucide-react";
 
 export default function SubscribeSection() {
+  const BUTTON_GRADIENT_CLASS ="bg-gradient-to-r from-sky-500 via-teal-500 to-emerald-500 bg-[length:200%_auto] hover:bg-right text-white font-semibold px-6 py-3 rounded-full transition-all duration-500 shadow-md hover:shadow-lg";
   const [email, setEmail] = useState("");
 
   const handleSubscribe = (e: React.FormEvent) => {
@@ -84,7 +85,7 @@ export default function SubscribeSection() {
             />
             <Button
               type="submit"
-              className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold uppercase text-xs tracking-wider px-7 py-5 rounded-full shadow-md hover:shadow-blue-500/20 transition-all duration-300 shrink-0 ml-2 hover:scale-105 active:scale-95"
+              className={BUTTON_GRADIENT_CLASS}
             >
               Subscribe
             </Button>
