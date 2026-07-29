@@ -21,8 +21,9 @@ export async function GET(
     }
 
     const formattedProduct = {
-   id: trip._id.toString(),
-  title: trip.title,
+      _id: trip._id.toString(),
+      id: trip._id.toString(),
+      title: trip.title,
   slug: trip.slug,
   shortDescription: trip.shortDescription,
   fullDescription: trip.fullDescription,

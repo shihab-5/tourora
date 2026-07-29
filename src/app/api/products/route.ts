@@ -10,26 +10,27 @@ export async function GET() {
     const destinations = await db.collection("products").find().toArray();
 
     const formattedDestinations = destinations.map((trip) => ({
-    id: trip._id.toString(),
-  title: trip.title,
-  slug: trip.slug,
-  shortDescription: trip.shortDescription,
-  fullDescription: trip.fullDescription,
-  region: trip.region,
-  country: trip.country,
-  city: trip.city,
-  price: trip.price,
-  durationDays: trip.durationDays,
-  startDates: trip.startDates,
-  rating: trip.rating,
-  reviewCount: trip.reviewCount,
-  images: trip.images,
-  // Primary image fallback for simple components needing a single 'image' string
-  image: trip.images?.[0] || "", 
-  itinerary: trip.itinerary,
-  included: trip.included,
-  excluded: trip.excluded,
-  featured: trip.featured,
+      _id: trip._id.toString(),
+      id: trip._id.toString(),
+      title: trip.title,
+      slug: trip.slug,
+      shortDescription: trip.shortDescription,
+      fullDescription: trip.fullDescription,
+      region: trip.region,
+      country: trip.country,
+      city: trip.city,
+      price: trip.price,
+      durationDays: trip.durationDays,
+      startDates: trip.startDates,
+      rating: trip.rating,
+      reviewCount: trip.reviewCount,
+      images: trip.images,
+      // Primary image fallback for simple components needing a single 'image' string
+      image: trip.images?.[0] || "",
+      itinerary: trip.itinerary,
+      included: trip.included,
+      excluded: trip.excluded,
+      featured: trip.featured,
     }));
 
     return NextResponse.json(formattedDestinations);
@@ -38,7 +39,7 @@ export async function GET() {
 
     return NextResponse.json(
       { error: "Failed to fetch destinations" },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }
@@ -91,6 +92,7 @@ export async function POST(req: NextRequest) {
       {
         message: "Trip destination created successfully.",
         id: result.insertedId,
+        _id: result.insertedId,
       },
       { status: 201 }
     );

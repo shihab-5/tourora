@@ -71,7 +71,7 @@ export const FeatureDestination = () => {
       <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
         {destinations.slice(0, 6).map((product) => {
           // Unique ID resolution
-          const productId = product._id;
+          const productId = product._id || (product as any).id;
 
           // Safe image fallback check
           const imageSrc =
