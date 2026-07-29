@@ -29,10 +29,13 @@ export default function Navbar() {
     { title: "About", url: "/about" },
   ];
 
-  // Dynamically include Dashboard if user is logged in
-  const navLinks = user
-    ? [...menuItems, { title: "Dashboard", url: "/dashboard" }]
-    : menuItems;
+  // Dynamically include Dashboard / Admin Panel depending on logged in role
+  const isAdmin = user?.email?.toLowerCase() === "ibrik@ibrik.com";
+  const dashboardLink = isAdmin
+    ? { title: "Admin Panel", url: "/admin" }
+    : { title: "Dashboard", url: "/dashboard" };
+
+  const navLinks = user ? [...menuItems, dashboardLink] : menuItems;
 
   const handleNavigation = (url: string) => {
     router.push(url);
@@ -68,7 +71,7 @@ export default function Navbar() {
           {navLinks.map((item) => (
             <Link href={item.url} key={item.url}>
               <span className="hover:text-emerald-400 transition-colors cursor-pointer flex items-center gap-1.5">
-                {item.title === "Dashboard" && (
+                {(item.title === "Dashboard" || item.title === "Admin Panel") && (
                   <LayoutDashboard className="h-3.5 w-3.5 text-emerald-400" />
                 )}
                 {item.title}
@@ -156,7 +159,7 @@ export default function Navbar() {
                     onClick={() => handleNavigation(item.url)}
                     className="text-left px-3 py-2 text-sm rounded-md hover:bg-zinc-800 transition-colors flex items-center gap-2"
                   >
-                    {item.title === "Dashboard" && (
+                    {(item.title === "Dashboard" || item.title === "Admin Panel") && (
                       <LayoutDashboard className="h-4 w-4 text-emerald-400" />
                     )}
                     {item.title}

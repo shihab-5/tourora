@@ -1,22 +1,24 @@
+import { Suspense } from "react";
 import { LoginForm } from "@/components/forms/LoginForm";
-import Link from "next/link";
+import { Loader2 } from "lucide-react";
 
 export default function LoginPage() {
   return (
     <div className="grid min-h-svh lg:grid-cols-2">
       <div className="flex flex-col gap-4 p-6 md:p-10">
         <div className="flex justify-center gap-2 md:justify-start">
-          {/* <Link href="/" className="flex items-center gap-2 font-medium">
-            <div className="bg-primary text-primary-foreground flex size-6 items-center justify-center rounded-md">
-              N
-            </div>
-            NextMart
-          </Link> */}
         </div>
 
         <div className="flex flex-1 items-center justify-center">
           <div className="w-full max-w-sm">
-            <LoginForm />
+            <Suspense fallback={
+              <div className="py-12 text-center text-zinc-400">
+                <Loader2 className="w-6 h-6 animate-spin mx-auto text-emerald-400" />
+                <p className="mt-2 text-xs">Loading form...</p>
+              </div>
+            }>
+              <LoginForm />
+            </Suspense>
           </div>
         </div>
       </div>

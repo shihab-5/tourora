@@ -26,13 +26,19 @@ const FALLBACK_IMAGE = "/desbanner2.jpg";
 export default function TripDetailsPage() {
   const params = useParams();
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const id = params?.id as string;
 
   const [trip, setTrip] = useState<TTrip | null>(null);
   const [selectedImage, setSelectedImage] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [bookingLoading, setBookingLoading] = useState(false);
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.push(`/login?callbackUrl=/products/${id}`);
+    }
+  }, [user, authLoading, router, id]);
 
   useEffect(() => {
     async function fetchTrip() {
@@ -60,8 +66,10 @@ export default function TripDetailsPage() {
       }
     }
 
-    fetchTrip();
-  }, [id]);
+    if (user) {
+      fetchTrip();
+    }
+  }, [id, user]);
 
   // Extract media gallery safely
   const galleryImages: string[] =

@@ -31,11 +31,16 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   async function logout() {
-    await fetch("/api/logout", {
-      method: "POST",
-    });
-
-    setUser(null);
+    try {
+      await fetch("/api/logout", {
+        method: "POST",
+      });
+    } catch (err) {
+      console.error("Logout request error:", err);
+    } finally {
+      setUser(null);
+      window.location.href = "/login";
+    }
   }
 
   return (
